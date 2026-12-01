@@ -3,11 +3,11 @@
 **Asignatura:** ADY1104 — Visualización de Datos · Duoc UC
 **Docente:** Guillermo Pinto
 **Integrantes:** Genesis Baeza, Jimena Galicia
-**Entrega:** Evaluación Parcial N°3 — Encargo (EP5) y presentación y defensa (EP6) · 17/11/26
+**Evaluación Final Transversal (EFT):** entrega 07/12/26 · presentación y defensa 16/12/26
 
 **Dashboard publicado:** https://streamview-dashboard-jiyvcvrpgkgharyjkax8b3.streamlit.app/
 
-Este repositorio contiene el **dashboard interactivo** (Streamlit) y el **notebook de análisis** (Google Colab) del caso StreamView Analytics. Los dos usan el mismo código (`src/`), los mismos datos, las mismas reglas y la misma paleta, así que sus cifras coinciden.
+Este repositorio contiene el **dashboard interactivo** (Streamlit), el **notebook de análisis** y los **datos** del proyecto StreamView Analytics. El informe ejecutivo y la presentación se entregaron en AVA, dentro del ZIP del examen. Notebook, dashboard e infografía usan el mismo código (`src/`), los mismos datos, las mismas reglas y la misma paleta, así que sus cifras coinciden.
 
 ---
 
@@ -35,9 +35,21 @@ StreamView administra un catálogo de **31.991 títulos** (16.000 películas y 1
 5. **No recomendar países con pocos datos** (por ejemplo, China).
 6. **Cruzar con datos de comportamiento real** (retención y tiempo de visualización).
 
+Cada recomendación tiene un **KPI de seguimiento** y una meta propuesta (informe, sección 10; presentación, diapositiva 5). Por ejemplo: nota promedio de las series incorporadas ≥ 7,5, o al menos 100 series con 50+ votos antes de invertir en un país.
+
 ---
 
-## 2. Qué cambió en esta entrega (según la retroalimentación)
+## 2. Qué cambió (según la retroalimentación)
+
+**Para el examen (retroalimentación de la Evaluación Parcial N°3):**
+
+| Observación del docente | Qué hicimos |
+|---|---|
+| Informe de 34 páginas, denso para una audiencia directiva | Informe ejecutivo con las 10 secciones de la pauta en 13 páginas, más un resumen ejecutivo; el detalle técnico pasó a anexos. |
+| Ligar recomendaciones e impacto a un KPI de seguimiento | Cada recomendación tiene un KPI y una meta, y el impacto esperado se mide con esos KPI. |
+| Gráfico de la pestaña 1 confuso | Ahora compara la nota de Películas y Series con todos los títulos y con 50+ votos (la ventaja sube de 0,72 a 1,13). |
+
+**En la Evaluación Parcial N°3:**
 
 | Observación del docente | Qué hicimos |
 |---|---|
@@ -81,7 +93,7 @@ streamview-dashboard/
 
 ## 4. Cómo ejecutar
 
-**Dashboard (en tu computador):**
+**Dashboard (en tu computador, con Python 3.10 o superior):**
 
 ```bash
 pip install -r requirements.txt
@@ -89,10 +101,12 @@ streamlit run dashboard/dashboard_streamview_analytics.py
 ```
 
 Si `streamlit` no se reconoce en Windows: `python -m streamlit run dashboard/dashboard_streamview_analytics.py`.
-El dashboard **busca solo la carpeta `data/`**, así que se puede lanzar desde cualquier carpeta del proyecto.
+El dashboard **busca solo la carpeta `data/`**, así que se puede lanzar desde cualquier carpeta del proyecto. Se abre en el navegador en `http://localhost:8501`.
+
+> También se puede ver sin instalar nada en la versión publicada (link al inicio). Si la app estaba dormida, tarda unos segundos en despertar.
 
 **Notebook:**
-1. Abrir `notebooks/StreamView_Notebook_Analisis.ipynb` en Google Colab.
+1. Abrir `notebooks/StreamView_Notebook_Analisis.ipynb` en Google Colab o en Jupyter (en Jupyter, dejar los CSV junto al notebook o en `data/`).
 2. Subir los dos CSV de `data/` al panel izquierdo. Si falta alguno, la sección 2 muestra un botón para subirlo.
 3. Menú *Entorno de ejecución → Ejecutar todo*.
 
@@ -111,7 +125,7 @@ La sección 13 ejecuta verificaciones automáticas: si una cifra no coincide con
 
 | Pestaña | Pregunta | Contenido |
 |---|---|---|
-| 1. La historia | ¿Qué está ocurriendo? | Nota por formato, evolución por año (títulos con 10+ votos) y cómo cambia la ventaja al exigir votos |
+| 1. La historia | ¿Qué está ocurriendo? | Nota por formato, evolución por año (títulos con 10+ votos) y nota de cada formato con todos los títulos vs. con 50+ votos |
 | 2. Géneros | ¿En qué géneros ocurre? | Nota y cantidad por género comparable, portafolio nota vs. popularidad |
 | 3. Popular vs. bueno | ¿Lo popular es lo mejor evaluado? | Dispersión por título, ρ mezclado y por formato |
 | 4. Países e idiomas | ¿De dónde viene el contenido? | Nota por país (50+ votos) con margen de error, comparación de los países elegidos, idiomas |
@@ -196,3 +210,4 @@ Sigue siempre el mismo orden: **pregunta → por qué este gráfico → gráfico
 | Streamlit · Streamlit Community Cloud | Dashboard y su publicación |
 | Google Colab | Notebook de análisis |
 | GitHub | Control de versiones |
+| Word · PowerPoint | Informe ejecutivo y presentación |
