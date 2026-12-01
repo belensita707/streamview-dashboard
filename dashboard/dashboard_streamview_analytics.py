@@ -512,33 +512,41 @@ with t1:
                    f"{ud.MIN_TITULOS_ANIO} títulos así por formato, porque su promedio es ruido.")
 
     pregunta("¿La ventaja depende de las series con pocos votos?")
-    bv = ud.brecha_por_votos(df_catalogo)
-    if not bv.empty:
-        bv = bv.assign(exigencia=bv["votos_min"].map(etiqueta_votos))
-        bv["umbral"] = bv["votos_min"].eq(ud.VOTOS_CONFIABLE).map(
-            {True: f"Umbral de la recomendación ({ud.VOTOS_CONFIABLE}+ votos)", False: "Otros mínimos"})
+    bv = ud.brecha_por_votos(df_catalogo, umbrales=(0, ud.VOTOS_CONFIABLE))
+    f0, f50 = ud.fila(bv, "votos_min", 0), ud.fila(bv, "votos_min", ud.VOTOS_CONFIABLE)
+    if f0 is not None and f50 is not None:
+        etq0, etq50 = "Todos los títulos", f"Solo títulos con {ud.VOTOS_CONFIABLE}+ votos"
+        bv_largo = pd.DataFrame([
+            {"grupo": etq0, "content_type": "Película", "nota": f0["calif_pelicula"]},
+            {"grupo": etq0, "content_type": "Serie TV", "nota": f0["calif_serie"]},
+            {"grupo": etq50, "content_type": "Película", "nota": f50["calif_pelicula"]},
+            {"grupo": etq50, "content_type": "Serie TV", "nota": f50["calif_serie"]},
+        ])
         fig_bv = px.bar(
-            bv, x="exigencia", y="brecha", text="brecha", color="umbral",
-            color_discrete_map={f"Umbral de la recomendación ({ud.VOTOS_CONFIABLE}+ votos)": AZUL,
-                                "Otros mínimos": GRIS_LINEA},
-            category_orders={"exigencia": bv["exigencia"].tolist()},
-            labels={"exigencia": "Votos mínimos exigidos a cada título",
-                    "brecha": "Diferencia de nota (Series − Películas)", "umbral": ""},
-            title="La ventaja de las Series se mantiene y crece al exigir más votos",
+            bv_largo, x="grupo", y="nota", color="content_type", barmode="group", text="nota",
+            color_discrete_map=COLOR_FORMATO,
+            category_orders={"grupo": [etq0, etq50], "content_type": ["Película", "Serie TV"]},
+            labels={"grupo": "", "nota": "Nota promedio (0 a 10)", "content_type": ""},
+            title=(f"Al exigir {ud.VOTOS_CONFIABLE}+ votos, la ventaja de las Series sube de "
+                   f"{num(f0['brecha'])} a {num(f50['brecha'])} puntos"),
         )
         fig_bv.update_traces(texttemplate="%{text:.2f}", textposition="outside", cliponaxis=False)
-        fig_bv.update_layout(**LAYOUT_BASE, height=360,
+        for x, fr in ((etq0, f0), (etq50, f50)):
+            fig_bv.add_annotation(x=x, y=max(fr["calif_serie"], fr["calif_pelicula"]) + 1.1,
+                                  text=f"<b>Series +{num(fr['brecha'])}</b>", showarrow=False,
+                                  font=dict(size=14, color=AZUL))
+        fig_bv.update_yaxes(range=[0, 10], separatethousands=False)
+        fig_bv.update_layout(**LAYOUT_BASE, height=380, bargap=0.35,
                              legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
         st.plotly_chart(fig_bv, width="stretch")
-        f0, f50 = ud.fila(bv, "votos_min", 0), ud.fila(bv, "votos_min", ud.VOTOS_CONFIABLE)
-        if f0 is not None and f50 is not None:
-            st.caption(
-                f"Cómo leerlo: la mitad de las series calificadas tiene menos de 10 votos, y su nota es ruido. "
-                f"Por eso la recomendación usa {ud.VOTOS_CONFIABLE}+ votos, el mismo umbral que la comparación de países: "
-                f"quedan {miles(f50['n_serie'])} series y {miles(f50['n_pelicula'])} películas, y la diferencia es de "
-                f"{num(f50['brecha'])} puntos (sin mínimo era {num(f0['brecha'])}). Exigir votos no crea la ventaja: la aumenta. "
-                f"(Este gráfico usa siempre el catálogo completo.)"
-            )
+        st.caption(
+            f"Cómo leerlo: la nota de las Películas casi no cambia ({num(f0['calif_pelicula'])} → "
+            f"{num(f50['calif_pelicula'])}), pero la de las Series sube ({num(f0['calif_serie'])} → "
+            f"{num(f50['calif_serie'])}). La mitad de las series calificadas tiene menos de 10 votos, y con tan pocos "
+            f"votos la nota es casi azar. Por eso la recomendación usa {ud.VOTOS_CONFIABLE}+ votos, el mismo umbral "
+            f"que los países: quedan {miles(f50['n_serie'])} series y {miles(f50['n_pelicula'])} películas. "
+            f"Exigir votos no crea la ventaja: la hace más clara. (Este gráfico usa siempre el catálogo completo.)"
+        )
 
     with st.expander("¿Por qué no se muestra cuántos títulos hay por año?"):
         st.markdown(
