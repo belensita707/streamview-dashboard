@@ -188,20 +188,21 @@ def nota(html):
     st.markdown(f'<div class="nota">{html}</div>', unsafe_allow_html=True)
 
 
-# KPI de seguimiento y meta de cada recomendación (los mismos del informe, sección 10, y de la diapositiva 5)
+# KPI de seguimiento, valor de hoy (catálogo completo) y meta de cada recomendación
+# (los mismos del informe, sección 10, y de la diapositiva 5)
 KPI_RECO = {
-    "1": ("Nota promedio de las series incorporadas (50+ votos)", "≥ 7,5, revisión trimestral"),
-    "2": ("Nota y margen de error de las series nuevas de esos países", "≥ 7,8 con margen ≤ ±0,10"),
-    "3": ("% de títulos elegidos en la mitad superior del índice combinado", "≥ 70% de las adquisiciones"),
-    "4": ("ROI mediano de Terror y % de películas con datos financieros", "ROI ≥ 2,0× y cobertura ≥ 50%"),
-    "5": ("Series con 50+ votos del país candidato", "≥ 100 antes de invertir"),
-    "6": ("Retención a 30 días y horas vistas por título", "Línea base en el primer trimestre"),
+    "1": ("Nota promedio de las series incorporadas (50+ votos)", "hoy 7,52 → no bajar de 7,5 (revisión trimestral)"),
+    "2": ("Nota y margen de error de las series nuevas de Corea del Sur y Japón", "hoy 7,94 y 7,85 (±0,06 y ±0,04) → no bajar de 7,8, con margen ≤ ±0,10"),
+    "3": ("% de títulos elegidos en la mitad superior del índice combinado", "hoy no se mide → meta: ≥ 70% de las adquisiciones"),
+    "4": ("ROI mediano de Terror y % de películas con datos financieros", "ROI hoy 2,5× → no bajar de 2,0×; datos financieros hoy 21% → meta: 50%"),
+    "5": ("Series con 50+ votos del país candidato", "regla de entrada: ≥ 100 antes de invertir"),
+    "6": ("Retención a 30 días y horas vistas por título", "hoy sin datos → crear la línea base en el primer trimestre"),
 }
 
 
 def tarjeta_reco(titulo, decidir, evidencia, cuidado):
     k = KPI_RECO.get(titulo.split("·")[0].strip())
-    kpi_html = (f'<div class="lbl">KPI de seguimiento y meta</div><p><b>{k[0]}</b> · meta: {k[1]}</p>' if k else "")
+    kpi_html = (f'<div class="lbl">KPI de seguimiento · hoy → meta</div><p><b>{k[0]}</b> · {k[1]}</p>' if k else "")
     st.markdown(
         f"""
         <div class="reco">
@@ -1112,6 +1113,10 @@ with t6:
         "datos de reproducción, retención ni abandono.",
         "Hasta tener esos datos, estas recomendaciones indican dónde mirar primero, no dónde invertir únicamente.",
     )
+    nota("<b>Cómo leer las metas.</b> «Hoy» es el catálogo actual; el KPI mide lo que se incorpore después. "
+         "<b>No bajar de</b>: protege lo que ya hay (KPI 1, 2 y el ROI del 4); es un límite para no empeorar, no una meta de mejora. "
+         "<b>Meta</b>: algo que todavía hay que lograr (KPI 3 y los datos financieros del 4). <b>Regla de entrada</b>: una condición "
+         "antes de decidir (KPI 5). <b>Crear la línea base</b>: algo que aún no existe (KPI 6).")
 
     pregunta("¿Cómo elegir títulos mirando popularidad y nota a la vez? (recomendación 3)")
     st.markdown("**Ejemplo del indicador compuesto: los 5 mejores de cada formato** "
