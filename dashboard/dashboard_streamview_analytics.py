@@ -188,7 +188,20 @@ def nota(html):
     st.markdown(f'<div class="nota">{html}</div>', unsafe_allow_html=True)
 
 
+# KPI de seguimiento y meta de cada recomendación (los mismos del informe, sección 10, y de la diapositiva 5)
+KPI_RECO = {
+    "1": ("Nota promedio de las series incorporadas (50+ votos)", "≥ 7,5, revisión trimestral"),
+    "2": ("Nota y margen de error de las series nuevas de esos países", "≥ 7,8 con margen ≤ ±0,10"),
+    "3": ("% de títulos elegidos en la mitad superior del índice combinado", "≥ 70% de las adquisiciones"),
+    "4": ("ROI mediano de Terror y % de películas con datos financieros", "ROI ≥ 2,0× y cobertura ≥ 50%"),
+    "5": ("Series con 50+ votos del país candidato", "≥ 100 antes de invertir"),
+    "6": ("Retención a 30 días y horas vistas por título", "Línea base en el primer trimestre"),
+}
+
+
 def tarjeta_reco(titulo, decidir, evidencia, cuidado):
+    k = KPI_RECO.get(titulo.split("·")[0].strip())
+    kpi_html = (f'<div class="lbl">KPI de seguimiento y meta</div><p><b>{k[0]}</b> · meta: {k[1]}</p>' if k else "")
     st.markdown(
         f"""
         <div class="reco">
@@ -196,6 +209,7 @@ def tarjeta_reco(titulo, decidir, evidencia, cuidado):
             <div class="lbl">Qué decidir</div><p>{decidir}</p>
             <div class="lbl">Por qué (evidencia)</div><p>{evidencia}</p>
             <div class="lbl">Ojo con</div><p>{cuidado}</p>
+            {kpi_html}
         </div>
         """,
         unsafe_allow_html=True,
